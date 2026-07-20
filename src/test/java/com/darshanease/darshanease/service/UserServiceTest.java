@@ -1,5 +1,6 @@
 package com.darshanease.darshanease.service;
 
+import com.darshanease.darshanease.dto.LoginResponse;
 import com.darshanease.darshanease.model.User;
 import com.darshanease.darshanease.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,9 @@ class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private JwtService jwtService;
+
     @InjectMocks
     private UserService userService;
 
@@ -38,6 +42,7 @@ class UserServiceTest {
         user.setUsername("Rahul");
         user.setEmail("rahul@gmail.com");
         user.setPassword("123456");
+        user.setRole("USER");
     }
 
     // ================= Register User =================
@@ -69,6 +74,7 @@ class UserServiceTest {
         User existingUser = new User();
         existingUser.setEmail("rahul@gmail.com");
         existingUser.setPassword("encodedPassword");
+        existingUser.setRole("USER");
 
         when(userRepository.findByEmail("rahul@gmail.com"))
                 .thenReturn(Optional.of(existingUser));
@@ -76,15 +82,20 @@ class UserServiceTest {
         when(passwordEncoder.matches("123456", "encodedPassword"))
                 .thenReturn(true);
 
-        String result = userService.loginUser(user);
+        when(jwtService.generateToken("rahul@gmail.com"))
+                .thenReturn("dummy-jwt-token");
 
-        assertEquals("Login successful", result);
+        LoginResponse response = userService.loginUser(user);
+
+        assertNotNull(response);
+        assertEquals("dummy-jwt-token", response.getToken());
+        assertEquals("USER", response.getRole());
     }
 
     // ================= Wrong Password =================
 
     @Test
-    void loginUser_ShouldReturnInvalidPassword() {
+    void loginUser_ShouldThrowInvalidPassword() {
 
         User existingUser = new User();
         existingUser.setEmail("rahul@gmail.com");
@@ -96,21 +107,27 @@ class UserServiceTest {
         when(passwordEncoder.matches("123456", "encodedPassword"))
                 .thenReturn(false);
 
-        String result = userService.loginUser(user);
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> userService.loginUser(user)
+        );
 
-        assertEquals("Invalid password", result);
+        assertEquals("Invalid password", exception.getMessage());
     }
 
     // ================= User Not Found =================
 
     @Test
-    void loginUser_ShouldReturnUserNotFound() {
+    void loginUser_ShouldThrowUserNotFound() {
 
         when(userRepository.findByEmail("rahul@gmail.com"))
                 .thenReturn(Optional.empty());
 
-        String result = userService.loginUser(user);
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> userService.loginUser(user)
+        );
 
-        assertEquals("User not found", result);
+        assertEquals("User not found", exception.getMessage());
     }
 }

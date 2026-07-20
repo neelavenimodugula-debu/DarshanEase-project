@@ -7,8 +7,7 @@ import java.util.List;
 
 public interface TempleRepository extends MongoRepository<Temple, String> {
 
-    List<Temple> findByLocation(String location);
+    List<Temple> findByLocationContainingIgnoreCase(String location);
 
     List<Temple> findByTempleNameContainingIgnoreCase(String templeName);
-
 }

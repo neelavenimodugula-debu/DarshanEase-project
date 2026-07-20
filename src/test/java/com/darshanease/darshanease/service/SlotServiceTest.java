@@ -5,6 +5,7 @@ import com.darshanease.darshanease.repository.SlotRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -112,14 +113,17 @@ class SlotServiceTest {
     // ================= Update Slot Not Found =================
 
     @Test
-    void updateSlot_ShouldReturnNull_WhenSlotNotFound() {
+    void updateSlot_ShouldThrowException_WhenSlotNotFound() {
 
         when(slotRepository.findById("1"))
                 .thenReturn(Optional.empty());
 
-        Slot result = slotService.updateSlot("1", slot);
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> slotService.updateSlot("1", slot)
+        );
 
-        assertNull(result);
+        assertEquals("Slot not found", exception.getMessage());
     }
 
     // ================= Delete Slot =================
@@ -127,13 +131,31 @@ class SlotServiceTest {
     @Test
     void deleteSlot_ShouldDeleteSuccessfully() {
 
+        when(slotRepository.findById("1"))
+                .thenReturn(Optional.of(slot));
+
         doNothing().when(slotRepository).deleteById("1");
 
         String result = slotService.deleteSlot("1");
 
-        
         assertEquals("Slot deleted successfully", result);
 
-        verify(slotRepository, times(1)).deleteById("1");
+        verify(slotRepository).deleteById("1");
+    }
+
+    // ================= Delete Slot Not Found =================
+
+    @Test
+    void deleteSlot_ShouldThrowException_WhenSlotNotFound() {
+
+        when(slotRepository.findById("1"))
+                .thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> slotService.deleteSlot("1")
+        );
+
+        assertEquals("Slot not found", exception.getMessage());
     }
 }

@@ -1,5 +1,6 @@
 package com.darshanease.darshanease.controller;
 
+import com.darshanease.darshanease.dto.LoginResponse;
 import com.darshanease.darshanease.model.User;
 import com.darshanease.darshanease.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,9 +37,8 @@ public class UserController {
 
     @Operation(summary = "Login user")
     @PostMapping("/login")
-    public String loginUser(@RequestBody User user) {
+    public LoginResponse loginUser(@RequestBody User user) {
 
         return userService.loginUser(user);
     }
-
 }

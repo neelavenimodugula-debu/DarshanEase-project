@@ -1,5 +1,6 @@
 package com.darshanease.darshanease.service;
 
+import com.darshanease.darshanease.dto.LoginResponse;
 import com.darshanease.darshanease.model.User;
 import com.darshanease.darshanease.repository.UserRepository;
 import org.slf4j.Logger;
@@ -17,14 +18,18 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public UserService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
-    // Register User
+    // ================= Register User =================
+
     public User registerUser(User user) {
 
         logger.info("Register request received for email: {}", user.getEmail());
@@ -39,7 +44,8 @@ public class UserService {
         return savedUser;
     }
 
-    // Find User by Email
+    // ================= Find User By Email =================
+
     public User findByEmail(String email) {
 
         logger.info("Searching user with email: {}", email);
@@ -47,31 +53,43 @@ public class UserService {
         return userRepository.findByEmail(email).orElse(null);
     }
 
-    // Login User
-    public String loginUser(User user) {
+    // ================= Login User =================
+
+    public LoginResponse loginUser(User user) {
 
         logger.info("Login request received for email: {}", user.getEmail());
 
-        Optional<User> optionalUser = userRepository.findByEmail(user.getEmail());
+        Optional<User> optionalUser =
+                userRepository.findByEmail(user.getEmail());
 
         if (optionalUser.isEmpty()) {
 
             logger.warn("User not found: {}", user.getEmail());
 
-            return "User not found";
+            throw new RuntimeException("User not found");
         }
 
         User existingUser = optionalUser.get();
 
-        if (passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
+        if (!passwordEncoder.matches(
+                user.getPassword(),
+                existingUser.getPassword())) {
 
-            logger.info("User logged in successfully: {}", user.getEmail());
+            logger.warn("Invalid password for user: {}", user.getEmail());
 
-            return "Login successful";
+            // IMPORTANT: matches your test exactly
+            throw new RuntimeException("Invalid password");
         }
 
-        logger.warn("Invalid password for user: {}", user.getEmail());
+        String token = jwtService.generateToken(existingUser.getEmail());
 
-        return "Invalid password";
+        logger.info("User logged in successfully: {}", user.getEmail());
+
+        return new LoginResponse(
+                token,
+                existingUser.getId(),
+                existingUser.getUsername(),
+                existingUser.getRole()
+        );
     }
 }

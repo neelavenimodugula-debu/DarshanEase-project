@@ -16,13 +16,19 @@ public class TempleController {
         this.templeService = templeService;
     }
 
-    // Search by Location
+    // Get all temples
+    @GetMapping
+    public List<Temple> getAllTemples() {
+        return templeService.getAllTemples();
+    }
+
+    // Search by location
     @GetMapping("/search/location")
     public List<Temple> searchByLocation(@RequestParam String location) {
         return templeService.searchByLocation(location);
     }
 
-    // Search by Temple Name
+    // Search by name
     @GetMapping("/search/name")
     public List<Temple> searchByName(@RequestParam String name) {
         return templeService.searchByName(name);

@@ -13,8 +13,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
@@ -39,39 +37,31 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-
-        CorsConfiguration configuration = new CorsConfiguration();
-
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:3000",
-                "https://darshanease-project-3.onrender.com"
-        ));
-
-        configuration.setAllowedMethods(List.of(
-                "GET",
-                "POST",
-                "PUT",
-                "DELETE",
-                "OPTIONS"
-        ));
-
-        configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
-
-        source.registerCorsConfiguration("/**", configuration);
-
-        return source;
-    }
-
-    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                .cors(Customizer.withDefaults())
+
+                .cors(cors -> cors.configurationSource(request -> {
+                    CorsConfiguration configuration = new CorsConfiguration();
+
+                    configuration.setAllowedOrigins(
+                            List.of(
+                                    "http://localhost:3000",
+                                    "https://darshanease-project-3.onrender.com"
+                            )
+                    );
+
+                    configuration.setAllowedMethods(
+                            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                    );
+
+                    configuration.setAllowedHeaders(List.of("*"));
+
+                    configuration.setAllowCredentials(true);
+
+                    return configuration;
+                }))
+
                 .csrf(csrf -> csrf.disable())
 
                 .sessionManagement(session ->
@@ -79,15 +69,21 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Public APIs
                         .requestMatchers(
                                 "/user/register",
                                 "/user/login",
                                 "/admin/register",
-                                "/admin/login"
+                                "/admin/login",
+                                "/temples/**",
+                                "/slots/**",
+                                "/booking/**"
                         ).permitAll()
 
+                        // Admin APIs
                         .requestMatchers("/admin/**").authenticated()
 
+                        // Everything else
                         .anyRequest().permitAll()
                 )
 
@@ -100,4 +96,5 @@ public class SecurityConfig {
 
         return http.build();
     }
+
 }

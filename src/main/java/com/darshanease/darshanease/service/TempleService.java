@@ -15,14 +15,18 @@ public class TempleService {
         this.templeRepository = templeRepository;
     }
 
-    // Search by Location
+    // Get all temples
+    public List<Temple> getAllTemples() {
+        return templeRepository.findAll();
+    }
+
+    // Search by location
     public List<Temple> searchByLocation(String location) {
-        return templeRepository.findByLocation(location);
+        return templeRepository.findByLocationContainingIgnoreCase(location);
     }
 
-    // Search by Temple Name
-    public List<Temple> searchByName(String templeName) {
-        return templeRepository.findByTempleNameContainingIgnoreCase(templeName);
+    // Search by temple name
+    public List<Temple> searchByName(String name) {
+        return templeRepository.findByTempleNameContainingIgnoreCase(name);
     }
-
 }
