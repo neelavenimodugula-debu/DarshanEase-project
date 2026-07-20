@@ -32,8 +32,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
+            AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
     }
 
     @Bean
@@ -42,24 +42,29 @@ public class SecurityConfig {
         http
 
                 .cors(cors -> cors.configurationSource(request -> {
+
                     CorsConfiguration configuration = new CorsConfiguration();
 
-                    configuration.setAllowedOrigins(
-                            List.of(
-                                    "http://localhost:3000",
-                                    "https://darshanease-project-3.onrender.com"
-                            )
-                    );
+                    configuration.setAllowedOrigins(List.of(
+                            "http://localhost:3000",
+                            "http://localhost:3001",
+                            "https://darshanease-project-3.onrender.com"
+                    ));
 
-                    configuration.setAllowedMethods(
-                            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                    );
+                    configuration.setAllowedMethods(List.of(
+                            "GET",
+                            "POST",
+                            "PUT",
+                            "DELETE",
+                            "OPTIONS"
+                    ));
 
                     configuration.setAllowedHeaders(List.of("*"));
 
                     configuration.setAllowCredentials(true);
 
                     return configuration;
+
                 }))
 
                 .csrf(csrf -> csrf.disable())
@@ -69,7 +74,6 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Public APIs
                         .requestMatchers(
                                 "/user/register",
                                 "/user/login",
@@ -77,14 +81,15 @@ public class SecurityConfig {
                                 "/admin/login",
                                 "/temples/**",
                                 "/slots/**",
-                                "/booking/**"
+                                "/booking/**",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
                         ).permitAll()
 
-                        // Admin APIs
                         .requestMatchers("/admin/**").authenticated()
 
-                        // Everything else
-                        .anyRequest().permitAll()
+                        .anyRequest().authenticated()
+
                 )
 
                 .httpBasic(Customizer.withDefaults())
@@ -96,5 +101,4 @@ public class SecurityConfig {
 
         return http.build();
     }
-
 }
